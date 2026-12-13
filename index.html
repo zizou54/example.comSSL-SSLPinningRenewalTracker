@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>example.com SSL &amp; SSL Pinning Renewal Tracker</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen text-sm">
+  <div class="max-w-7xl mx-auto px-3 sm:px-6 py-4 space-y-4">
+
+    <!-- Header -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:px-6 sm:py-4 space-y-3">
+      <div class="grid grid-cols-2 sm:grid-cols-[1fr_auto_1fr] items-center gap-2">
+        <div class="order-1 flex justify-start">
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] shadow-sm" aria-label="ACME CORP">
+            <svg class="w-6 h-6 shrink-0 text-[var(--foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" role="img" aria-label="Security Shield Logo">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              <rect x="9" y="10" width="6" height="5" rx="1" stroke="#ffc72c" stroke-width="2"/>
+              <path d="M10 10V8.5a2 2 0 1 1 4 0V10" stroke="#ffc72c" stroke-width="2"/>
+            </svg>
+            <span class="text-xs font-extrabold tracking-wider text-[var(--foreground)]">ACME CORP</span>
+          </span>
+        </div>
+        <h1 class="col-span-2 sm:col-span-1 order-3 sm:order-2 text-lg sm:text-xl font-semibold tracking-tight text-[var(--foreground)] underline underline-offset-4 text-center">
+          example.com SSL &amp; SSL Pinning Renewal Tracker
+        </h1>
+        <div class="order-2 sm:order-3 flex items-center justify-end gap-2">
+          <button id="themeModeBtn" type="button" title="Toggle Light / Dark theme" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)] text-[var(--foreground)] shadow-sm hover:border-[var(--primary)] hover:bg-[var(--sidebar)] active:translate-y-px transition-all duration-150 cursor-pointer">
+            <svg id="themeModeIcon" class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+            <span id="themeModeLabel">Dark Mode</span>
+          </button>
+          <span class="inline-flex items-center px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--content)] shadow-sm" aria-label="APP+">
+            <svg width="46" height="20" viewBox="0 0 46 20" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="APP+ Logo">
+              <text x="2" y="14.5" fill="currentColor" class="text-[var(--foreground)]" font-size="11" font-weight="800" letter-spacing="0.4">APP</text>
+              <path d="M35 5V15M30 10H40" stroke="#ffc72c" stroke-width="2.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center justify-center gap-2">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border border-[var(--border)]" style="background: color-mix(in srgb, var(--chart-1) 14%, transparent); color: var(--chart-1);">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          *.example.com (Wildcard SSL)
+        </span>
+        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border border-[var(--border)]" style="background: color-mix(in srgb, var(--warning) 14%, transparent); color: var(--warning);">
+          Rule: Certificate validity starts on order date
+        </span>
+        <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border border-[var(--border)]" style="background: color-mix(in srgb, var(--error) 14%, transparent); color: var(--error);">
+          Don't forget SSL Pinning!
+        </span>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="relative flex items-center gap-2 bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-1.5 text-xs">
+            <label for="expiryDateInput" class="text-[var(--muted-foreground)] whitespace-nowrap">Target Expiry:</label>
+            <input id="expiryDateInput" type="text" value="10/02/2027" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" class="w-24 bg-transparent text-[var(--foreground)] font-medium focus:outline-none tabular-nums" />
+            <button id="openDatePickerBtn" type="button" title="Pick date from calendar" aria-label="Pick date from calendar" class="p-1 rounded hover:bg-[var(--sidebar)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+            </button>
+            <input id="expiryDatePicker" type="date" value="2027-02-10" class="sr-only" tabindex="-1" />
+          </div>
+          <span id="expiryDateHint" class="hidden text-xs font-medium" style="color: var(--error);">Only tomorrow or later can be selected</span>
+        </div>
+        <div class="ml-auto flex flex-wrap items-center justify-end gap-2">
+          <button id="resetDefaultsBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)] shadow-sm hover:border-[var(--primary)] hover:bg-[var(--sidebar)] hover:shadow active:translate-y-px text-[var(--foreground)] transition-all duration-150 cursor-pointer">
+            Reset All Fields
+          </button>
+          <button id="toggleScenarioBtn" type="button" aria-expanded="false" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)] shadow-sm hover:border-[var(--primary)] hover:bg-[var(--sidebar)] hover:shadow active:translate-y-px text-[var(--foreground)] transition-all duration-150 cursor-pointer">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            Update Scenario
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Scenario & Duration Parameters under Update Scenario -->
+      <div id="scenarioPanel" class="hidden pt-3 border-t border-[var(--card-border)] space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-semibold text-[var(--foreground)]">Duration &amp; Scenario Parameters</h2>
+            <span class="text-xs text-[var(--muted-foreground)]">Live calculation</span>
+          </div>
+          <button id="closeScenarioBtn" type="button" class="px-2.5 py-1 rounded-lg text-xs font-medium border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] hover:bg-[var(--sidebar)] shadow-sm active:translate-y-px transition-all duration-150 cursor-pointer">
+            Close
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-[var(--content)] border border-[var(--border)] rounded-xl p-3.5">
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <label for="ctrlStep1" class="text-[var(--foreground)] font-medium">Step 1: Cert Order &amp; Key Retrieval</label>
+              <span id="valStep1" class="tabular-nums font-semibold">1 day</span>
+            </div>
+            <input id="ctrlStep1" type="range" min="0" max="7" value="1" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <label for="ctrlStep2" class="text-[var(--foreground)] font-medium">Step 2: Test Env &amp; Pinning Setup</label>
+              <span id="valStep2" class="tabular-nums font-semibold">1 day</span>
+            </div>
+            <input id="ctrlStep2" type="range" min="0" max="7" value="1" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <label for="ctrlStep3" class="text-[var(--foreground)] font-medium">Step 3: Dual-Cert Compatibility</label>
+              <span id="valStep3" class="tabular-nums font-semibold">1 day</span>
+            </div>
+            <input id="ctrlStep3" type="range" min="0" max="7" value="1" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <label for="ctrlStep4" class="text-[var(--foreground)] font-medium">Step 4: Backend Test Setup (LB Night)</label>
+              <span id="valStep4" class="tabular-nums font-semibold">1 day</span>
+            </div>
+            <input id="ctrlStep4" type="range" min="0" max="7" value="1" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <label for="ctrlStep5" class="text-[var(--foreground)] font-medium">Step 5: E2E Client Testing</label>
+              <span id="valStep5" class="tabular-nums font-semibold">3 days</span>
+            </div>
+            <input id="ctrlStep5" type="range" min="0" max="14" value="3" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <label for="ctrlStep6" class="text-[var(--foreground)] font-medium">Step 6: Prod Admin GUI Upload</label>
+              <span id="valStep6" class="tabular-nums font-semibold">0 days (Instant)</span>
+            </div>
+            <input id="ctrlStep6" type="range" min="0" max="5" value="0" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <label for="ctrlStep7" class="text-[var(--foreground)] font-medium">Step 7: Dual-Cert Transition (0=Parallel)</label>
+              <span id="valStep7" class="tabular-nums font-semibold">Parallel (0d)</span>
+            </div>
+            <input id="ctrlStep7" type="range" min="0" max="14" value="0" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <label for="ctrlStep8" class="text-[var(--foreground)] font-medium">Step 8: Live Rollout &amp; Adoption (90%+)</label>
+              <span id="valStep8" class="tabular-nums font-semibold">30 days</span>
+            </div>
+            <input id="ctrlStep8" type="range" min="7" max="45" value="30" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <label for="ctrlStep9" class="text-[var(--foreground)] font-medium">Step 9: Server-Side (12 Systems)</label>
+              <span id="valStep9" class="tabular-nums font-semibold">10 days</span>
+            </div>
+            <input id="ctrlStep9" type="range" min="1" max="21" value="10" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <label for="ctrlStep10" class="text-[var(--foreground)] font-medium">Step 10: Monitoring &amp; Babysitting</label>
+              <span id="valStep10" class="tabular-nums font-semibold">2 days</span>
+            </div>
+            <input id="ctrlStep10" type="range" min="0" max="7" value="2" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs">
+              <label for="ctrlBuffer" class="text-[var(--foreground)] font-medium">Additional Safety Buffer</label>
+              <span id="valBuffer" class="tabular-nums font-semibold">0 days</span>
+            </div>
+            <input id="ctrlBuffer" type="range" min="0" max="14" value="0" class="w-full accent-[var(--primary)]" />
+          </div>
+
+          <label class="sm:col-span-2 lg:col-span-3 flex items-start gap-2.5 text-xs cursor-pointer pt-2 border-t border-[var(--card-border)]">
+            <input id="ctrlBabyBefore" type="checkbox" checked class="mt-0.5 accent-[var(--primary)]" />
+            <span>
+              <span class="font-medium text-[var(--foreground)]">Complete babysitting before expiry date</span>
+              <span class="block text-[var(--muted-foreground)]">If unchecked, Step 9 ends at expiry and babysitting runs after expiry</span>
+            </span>
+          </label>
+        </div>
+      </div>
+    </header>
+
+    <!-- Top KPI Summary Strip -->
+    <section aria-label="Summary Metrics" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <!-- KPI 1 -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:px-5 sm:py-3.5 space-y-1.5">
+        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+          <span>Target Expiry Date</span>
+          <svg class="w-4 h-4 text-[var(--chart-1)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </div>
+        <div id="kpiExpiryText" class="text-xl font-semibold tabular-nums text-[var(--foreground)]">10 Feb 2027 (Wed)</div>
+        <div id="kpiExpirySub" class="text-xs font-medium underline underline-offset-2" style="color: var(--error);">Certificate expiration day</div>
+      </div>
+
+      <!-- KPI 2 -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:px-5 sm:py-3.5 space-y-1.5">
+        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+          <span>Total &amp; Remaining Duration</span>
+        </div>
+        <div id="kpiTotalDays" class="text-xl font-semibold tabular-nums text-[var(--foreground)]">49 days total</div>
+        <div id="kpiTotalBreakdown" class="text-xs text-[var(--muted-foreground)] tabular-nums">Remaining: 49d • P1:7 + P2:30 + P3:12</div>
+      </div>
+
+      <!-- KPI 3 -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:px-5 sm:py-3.5 space-y-1.5">
+        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+          <span>Recommended Order Start</span>
+          <svg class="w-4 h-4 text-[var(--success)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <div id="kpiOrderDate" class="text-xl font-semibold tabular-nums text-[var(--foreground)]">23 Dec 2026 (Wed)</div>
+        <div id="kpiOrderSub" class="text-xs text-[var(--muted-foreground)]">Starts exactly 49 days prior</div>
+      </div>
+
+      <!-- KPI 4 -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:px-5 sm:py-3.5 space-y-1.5">
+        <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
+          <span>Completed Actions</span>
+          <span id="kpiProgressPct" class="px-2 py-0.5 rounded-full text-xs font-medium tabular-nums" style="background: color-mix(in srgb, var(--chart-2) 15%, transparent); color: var(--chart-2);">0%</span>
+        </div>
+        <div id="kpiCompletedCounts" class="text-xl font-semibold tabular-nums text-[var(--foreground)]">0 / 10 steps</div>
+        <div class="space-y-1">
+          <div id="kpiPlatformCount" class="text-xs text-[var(--muted-foreground)] tabular-nums">Server systems: 0 / 12</div>
+          <div class="w-full h-1.5 rounded-full bg-[var(--content)] overflow-hidden">
+            <div id="kpiProgressBar" class="h-full transition-all" style="width: 0%; background: var(--success);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav aria-label="Views" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-1.5 flex flex-wrap md:flex-nowrap items-stretch gap-2">
+      <button type="button" data-tab="taxonomy" class="tab-btn flex-1 inline-flex items-center justify-center text-center whitespace-nowrap gap-1.5 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm border transition-all duration-150 active:translate-y-px cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6h11M9 12h11M9 18h11M5 6h.01M5 12h.01M5 18h.01"/></svg>
+        1. Actions
+      </button>
+      <button type="button" data-tab="timeline" class="tab-btn flex-1 inline-flex items-center justify-center text-center whitespace-nowrap gap-1.5 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm border transition-all duration-150 active:translate-y-px cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        2. Timeline
+      </button>
+      <button type="button" data-tab="teams" class="tab-btn flex-1 inline-flex items-center justify-center text-center whitespace-nowrap gap-1.5 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm border transition-all duration-150 active:translate-y-px cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        3. Team Workload &amp; Breakdown
+      </button>
+      <button type="button" data-tab="summary" class="tab-btn flex-1 inline-flex items-center justify-center text-center whitespace-nowrap gap-1.5 px-3.5 py-2.5 rounded-lg text-xs sm:text-sm border transition-all duration-150 active:translate-y-px cursor-pointer">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        4. Status Summary
+      </button>
+    </nav>
+
+    <!-- TAB 1: TAXONOMY TREE -->
+    <section id="panel-taxonomy" class="tab-panel space-y-3.5">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-3 flex flex-col md:flex-row md:items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="text-xs text-[var(--muted-foreground)] flex items-center gap-1.5">
+            Action Owner:
+            <select id="filterTeam" class="bg-[var(--content)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--foreground)]">
+              <option value="all">All</option>
+              <option value="CLIENT_OPS">TEAM-CLIENT-OPS</option>
+              <option value="MOBILE_QA">TEAM-MOBILE-QA</option>
+              <option value="BACKEND_OPS">TEAM-BACKEND-OPS</option>
+              <option value="PLATFORM_SRE">TEAM-PLATFORM-SRE</option>
+            </select>
+          </label>
+          <label class="text-xs text-[var(--muted-foreground)] flex items-center gap-1.5">
+            Status:
+            <select id="filterCompletion" class="bg-[var(--content)] border border-[var(--border)] rounded-lg px-2.5 py-1.5 text-xs text-[var(--foreground)]">
+              <option value="all">All</option>
+              <option value="pending">Pending</option>
+              <option value="done">Completed</option>
+            </select>
+          </label>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="toggleAllPhasesBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] border border-[var(--border)] shadow-sm text-[var(--foreground)] hover:border-[var(--primary)] hover:bg-[var(--sidebar)] hover:shadow active:translate-y-px transition-all duration-150 cursor-pointer">
+            Expand All
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3.5">
+        <div id="taxonomyTreeContainer" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TIMELINE & ORDER PLANNER -->
+    <section id="panel-timeline" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2.5">
+          <div>
+            <h2 class="text-sm font-semibold">10-Step Backward Timeline (Gantt)</h2>
+            <p id="ganttSubtitle" class="text-xs text-[var(--muted-foreground)]"></p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--muted-foreground)]">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--chart-1);"></span>Phase 1</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--chart-2);"></span>Phase 2</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--chart-4);"></span>Phase 3</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background: var(--success);"></span>Completed / Buffer</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <div id="ganttContainer" class="min-w-[640px] space-y-2"></div>
+        </div>
+
+        <!-- Previous Year Comparison Strip -->
+        <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-medium text-[var(--foreground)]">Comparison vs. Previous Year Actual (39d)</span>
+            <span id="benchmarkComparisonText" class="tabular-nums font-medium"></span>
+          </div>
+          <div class="space-y-1.5 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-32 shrink-0 text-[var(--muted-foreground)]">Previous Year (Actual)</span>
+              <div class="flex-1 h-4 rounded bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+                <div id="barPrevYear" class="h-full rounded" style="background: var(--muted-foreground); opacity: 0.55;"></div>
+              </div>
+              <span class="w-16 text-right tabular-nums">39 days</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-32 shrink-0 text-[var(--foreground)] font-medium">Current Plan</span>
+              <div class="flex-1 h-4 rounded bg-[var(--card)] border border-[var(--border)] overflow-hidden">
+                <div id="barCurrent" class="h-full rounded transition-all" style="background: var(--primary);"></div>
+              </div>
+              <span id="barCurrentLabel" class="w-16 text-right tabular-nums font-semibold">49 days</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TEAM DISTRIBUTION -->
+    <section id="panel-teams" class="tab-panel hidden space-y-4">
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold">Workload (Days) by Action Owner Team</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              4 primary action owner teams and 2 supporting teams (TEAM-SEC-PKI, LB Team). Completed actions checked under Actions update live here.
+            </p>
+          </div>
+          <span class="text-xs px-2.5 py-1 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">
+            4 Action Owners + 2 Support
+          </span>
+        </div>
+        <div id="teamBarChart" class="space-y-2.5 pt-1"></div>
+      </div>
+
+      <div id="teamCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Supporting Teams Strip -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-2">
+        <h3 class="text-sm font-semibold text-[var(--foreground)]">Supporting Operations Teams (Dependencies)</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 space-y-1">
+            <div class="font-semibold text-[var(--foreground)]">TEAM-SEC-PKI (Certificate Authority / Security)</div>
+            <p class="text-[var(--muted-foreground)]">Issues the <code class="px-1 py-0.5 rounded bg-[var(--card)]">*.example.com</code> certificate in Step 1; delivers the certificate key after overnight DNS TXT verification.</p>
+          </div>
+          <div class="rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 space-y-1">
+            <div class="font-semibold text-[var(--foreground)]">LB (Load Balancer) Team</div>
+            <p class="text-[var(--muted-foreground)]">Installs the certificate onto Backend MW test application servers during an overnight maintenance window via tickets raised by <code class="px-1 py-0.5 rounded bg-[var(--card)]">TEAM-BACKEND-OPS</code> in Step 4.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: STATUS SUMMARY -->
+    <section id="panel-summary" class="tab-panel hidden space-y-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">Overall Progress</div>
+          <div id="summaryProgress" class="text-base font-semibold text-[var(--foreground)] tabular-nums">0 / 10 steps (0%)</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">Next Pending Action</div>
+          <div id="summaryNextStep" class="text-sm font-semibold text-[var(--foreground)] truncate">Step 1 — Certificate Order &amp; Key</div>
+        </div>
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-1">
+          <div class="text-xs text-[var(--muted-foreground)]">Step 9 Server Systems</div>
+          <div id="summaryPlatforms" class="text-base font-semibold text-[var(--foreground)] tabular-nums">0 / 12 systems completed</div>
+        </div>
+      </div>
+
+      <!-- Email / Status Summary Generator -->
+      <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--card-border)] pb-2.5">
+          <div>
+            <h2 class="text-sm font-semibold">Status &amp; Plan Summary (Email Format)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              Dynamically updates with completed steps, remaining days, 12-system rollout progress, and team dates.
+            </p>
+          </div>
+          <button id="copyEmailBtn" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] border border-[var(--primary)] shadow-md hover:opacity-90 active:translate-y-px transition-all duration-150 cursor-pointer">
+            Copy Plan &amp; Progress Summary
+          </button>
+        </div>
+        <div id="copyFeedback" class="hidden text-xs px-3 py-2 rounded-lg border border-[var(--border)]" style="background: color-mix(in srgb, var(--success) 14%, transparent); color: var(--success);"></div>
+        <textarea id="emailPreview" rows="18" readonly class="w-full rounded-lg border border-[var(--border)] bg-[var(--content)] p-3 text-xs font-mono text-[var(--foreground)] focus:outline-none leading-relaxed"></textarea>
+      </div>
+    </section>
+
+    <footer class="pt-3.5 border-t border-[var(--card-border)] grid grid-cols-1 sm:grid-cols-3 items-center gap-2 text-xs text-[var(--muted-foreground)]">
+      <div class="flex items-center justify-center sm:justify-start">
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--content)]" aria-label="APP+">
+          <svg width="42" height="18" viewBox="0 0 42 18" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="APP+ Logo">
+            <rect x="0.5" y="0.5" width="41" height="17" rx="4" fill="transparent"/>
+            <text x="3" y="13" fill="currentColor" class="text-[var(--foreground)]" font-size="10" font-weight="800" letter-spacing="0.4">APP</text>
+            <path d="M32 4.5V13.5M27.5 9H36.5" stroke="#ffc72c" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>
+        </span>
+      </div>
+      <div class="text-center">Observability &amp; Security</div>
+      <div class="text-center sm:text-right">developed by Platform SRE Team</div>
+    </footer>
+
+  </div>
+  <script src="assets/js/app.js" defer></script>
+</body>
+</html>
