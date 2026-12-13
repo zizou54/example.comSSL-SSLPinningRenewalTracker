@@ -609,7 +609,7 @@
     subtitle.textContent = sched.hasExpiry
       ? ("Order: " + formatShortDate(sched.orderDate) + " → 90%+ Gate: " +
          formatDayMonth(addDays(sched.orderDate, sched.gateDay)) + " → Expiry: " + formatShortDate(sched.expiry))
-      : "Enter a Target Expiry Date (DD/MM/YYYY) above to calculate schedule dates.";
+      : "Enter a Target SSL Expire Date (DD/MM/YYYY) above to calculate schedule dates.";
 
     const rows = [
       { id: "1", label: "1. Cert Order & Key (CLIENT-OPS)", seg: sched.stepsWin["1"], color: "var(--chart-1)" },

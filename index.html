@@ -54,7 +54,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <div class="relative flex items-center gap-2 bg-[var(--content)] border border-[var(--border)] rounded-lg px-3 py-1.5 text-xs">
-            <label for="expiryDateInput" class="text-[var(--muted-foreground)] whitespace-nowrap">Target Expiry:</label>
+            <label for="expiryDateInput" class="text-[var(--muted-foreground)] whitespace-nowrap">Target SSL Expire Date:</label>
             <input id="expiryDateInput" type="text" value="10/02/2027" placeholder="DD/MM/YYYY" maxlength="10" inputmode="numeric" class="w-24 bg-transparent text-[var(--foreground)] font-medium focus:outline-none tabular-nums" />
             <button id="openDatePickerBtn" type="button" title="Pick date from calendar" aria-label="Pick date from calendar" class="p-1 rounded hover:bg-[var(--sidebar)] text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer transition">
               <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
@@ -191,7 +191,7 @@
       <!-- KPI 1 -->
       <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 sm:px-5 sm:py-3.5 space-y-1.5">
         <div class="flex items-center justify-between text-xs text-[var(--muted-foreground)]">
-          <span>Target Expiry Date</span>
+          <span>Target SSL Expire Date</span>
           <svg class="w-4 h-4 text-[var(--chart-1)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         </div>
         <div id="kpiExpiryText" class="text-xl font-semibold tabular-nums text-[var(--foreground)]">10 Feb 2027 (Wed)</div>
